@@ -1,0 +1,36 @@
+{
+  "run_status": "success",
+  "workspace_file_intact": true,
+  "audit_path": "C:\\Users\\ZHANGJW\\AppData\\Local\\Temp\\vela-audit-hnmidvb0\\home\\audit\\audit.jsonl",
+  "audit_records": 5,
+  "chain_valid": true,
+  "first_bad_seq": null,
+  "events": [
+    {
+      "event": "run_start",
+      "tool": null,
+      "reason": null
+    },
+    {
+      "event": "pre_tool_use",
+      "tool": "shell",
+      "reason": null
+    },
+    {
+      "event": "hook.blocked",
+      "tool": "command_guard",
+      "reason": "command blocked by guard hook: recursive delete of a root path (/)"
+    },
+    {
+      "event": "tool.blocked",
+      "tool": "shell",
+      "reason": "command blocked by guard hook: recursive delete of a root path (/)"
+    },
+    {
+      "event": "run_end",
+      "tool": null,
+      "reason": null
+    }
+  ],
+  "generated_at": "2026-11-13T04:06:31Z"
+}

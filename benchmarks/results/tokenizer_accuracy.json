@@ -1,0 +1,164 @@
+{
+  "generated_at": "2026-11-13T04:06:26Z",
+  "platform": "win32",
+  "encoding": "cl100k_base",
+  "rows": [
+    {
+      "category": "zh",
+      "label": "短句+标点",
+      "characters": 26,
+      "exact": 27,
+      "naive": 6,
+      "calibrated": 26,
+      "naive_error": 0.7778,
+      "calibrated_error": 0.037
+    },
+    {
+      "category": "zh",
+      "label": "命令式需求",
+      "characters": 51,
+      "exact": 30,
+      "naive": 12,
+      "calibrated": 28,
+      "naive_error": 0.6,
+      "calibrated_error": 0.0667
+    },
+    {
+      "category": "zh",
+      "label": "技术说明",
+      "characters": 43,
+      "exact": 42,
+      "naive": 10,
+      "calibrated": 38,
+      "naive_error": 0.7619,
+      "calibrated_error": 0.0952
+    },
+    {
+      "category": "zh",
+      "label": "口语化描述",
+      "characters": 48,
+      "exact": 35,
+      "naive": 12,
+      "calibrated": 32,
+      "naive_error": 0.6571,
+      "calibrated_error": 0.0857
+    },
+    {
+      "category": "zh",
+      "label": "长篇段落",
+      "characters": 121,
+      "exact": 113,
+      "naive": 30,
+      "calibrated": 106,
+      "naive_error": 0.7345,
+      "calibrated_error": 0.0619
+    },
+    {
+      "category": "mixed",
+      "label": "中英混排",
+      "characters": 59,
+      "exact": 32,
+      "naive": 14,
+      "calibrated": 29,
+      "naive_error": 0.5625,
+      "calibrated_error": 0.0938
+    },
+    {
+      "category": "mixed",
+      "label": "工程语境",
+      "characters": 90,
+      "exact": 36,
+      "naive": 22,
+      "calibrated": 37,
+      "naive_error": 0.3889,
+      "calibrated_error": 0.0278
+    },
+    {
+      "category": "en",
+      "label": "自然语言",
+      "characters": 80,
+      "exact": 16,
+      "naive": 20,
+      "calibrated": 17,
+      "naive_error": 0.25,
+      "calibrated_error": 0.0625
+    },
+    {
+      "category": "en",
+      "label": "工程说明",
+      "characters": 177,
+      "exact": 29,
+      "naive": 44,
+      "calibrated": 38,
+      "naive_error": 0.5172,
+      "calibrated_error": 0.3103
+    },
+    {
+      "category": "code",
+      "label": "Python 片段",
+      "characters": 60,
+      "exact": 17,
+      "naive": 15,
+      "calibrated": 13,
+      "naive_error": 0.1176,
+      "calibrated_error": 0.2353
+    },
+    {
+      "category": "code",
+      "label": "JSON 配置",
+      "characters": 90,
+      "exact": 32,
+      "naive": 22,
+      "calibrated": 19,
+      "naive_error": 0.3125,
+      "calibrated_error": 0.4062
+    },
+    {
+      "category": "code",
+      "label": "Shell 命令",
+      "characters": 64,
+      "exact": 20,
+      "naive": 16,
+      "calibrated": 14,
+      "naive_error": 0.2,
+      "calibrated_error": 0.3
+    }
+  ],
+  "overall": {
+    "samples": 12,
+    "naive_mean_error": 0.49,
+    "calibrated_mean_error": 0.1485,
+    "naive_max_error": 0.7778,
+    "calibrated_max_error": 0.4062
+  },
+  "by_category": {
+    "code": {
+      "samples": 3,
+      "naive_mean_error": 0.21,
+      "calibrated_mean_error": 0.3138,
+      "naive_max_error": 0.3125,
+      "calibrated_max_error": 0.4062
+    },
+    "en": {
+      "samples": 2,
+      "naive_mean_error": 0.3836,
+      "calibrated_mean_error": 0.1864,
+      "naive_max_error": 0.5172,
+      "calibrated_max_error": 0.3103
+    },
+    "mixed": {
+      "samples": 2,
+      "naive_mean_error": 0.4757,
+      "calibrated_mean_error": 0.0608,
+      "naive_max_error": 0.5625,
+      "calibrated_max_error": 0.0938
+    },
+    "zh": {
+      "samples": 5,
+      "naive_mean_error": 0.7063,
+      "calibrated_mean_error": 0.0693,
+      "naive_max_error": 0.7778,
+      "calibrated_max_error": 0.0952
+    }
+  }
+}

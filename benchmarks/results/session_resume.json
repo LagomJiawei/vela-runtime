@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-11-13T04:06:30Z",
+  "process_a": {
+    "pid": 10492,
+    "session_id": "sess-20261113t040628z-lczrs86y",
+    "status": "success",
+    "messages": 2
+  },
+  "process_b": {
+    "pid": 14280,
+    "session_id": "sess-20261113t040628z-lczrs86y",
+    "status": "success",
+    "resumed_same_session": true
+  },
+  "distinct_processes": true,
+  "final_message_count": 4,
+  "roles": [
+    "user",
+    "assistant",
+    "user",
+    "assistant"
+  ],
+  "contents": [
+    "remember the number 41",
+    "answer from process A",
+    "add one and tell me",
+    "answer from process B"
+  ]
+}

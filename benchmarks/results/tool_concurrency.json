@@ -1,0 +1,82 @@
+{
+  "generated_at": "2026-11-13T04:06:26Z",
+  "platform": "win32",
+  "tool_latency_ms": 200,
+  "tool_calls": 5,
+  "max_concurrency": 8,
+  "repetitions": 3,
+  "serial": {
+    "mode": "serial",
+    "runs_ms": [
+      1040.5,
+      1026.5,
+      1029.5
+    ],
+    "median_ms": 1029.5,
+    "batches": [
+      [
+        "call_1"
+      ],
+      [
+        "call_2"
+      ],
+      [
+        "call_3"
+      ],
+      [
+        "call_4"
+      ],
+      [
+        "call_5"
+      ]
+    ],
+    "batch_count": 5,
+    "conflicts": []
+  },
+  "parallel": {
+    "mode": "parallel",
+    "runs_ms": [
+      204.1,
+      212.9,
+      204.1
+    ],
+    "median_ms": 204.1,
+    "batches": [
+      [
+        "call_1",
+        "call_2",
+        "call_3",
+        "call_4",
+        "call_5"
+      ]
+    ],
+    "batch_count": 1,
+    "conflicts": []
+  },
+  "speedup": 5.04,
+  "overhead_ms": 4.1,
+  "conflict_case": {
+    "calls": 3,
+    "batch_count": 2,
+    "parallel": true,
+    "batches": [
+      [
+        "call_1",
+        "call_2"
+      ],
+      [
+        "call_3"
+      ]
+    ],
+    "conflicts": [
+      {
+        "call": "call_3",
+        "tool": "io_read",
+        "blocked_by": "call_1",
+        "blocking_tool": "io_write",
+        "reason": "write-read"
+      }
+    ],
+    "elapsed_ms": 114.0
+  }
+}

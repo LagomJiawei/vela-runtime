@@ -1,0 +1,18 @@
+{
+  "fallback_text": "Script exhausted — this is a deterministic demo provider.",
+  "turns": [
+    {
+      "text": "I will create the file.",
+      "tool_calls": [
+        {
+          "id": "call_write",
+          "name": "write_file",
+          "input": { "path": "hello.txt", "content": "hello from vela\n" }
+        }
+      ]
+    },
+    {
+      "text": "Done: wrote hello.txt with one line."
+    }
+  ]
+}

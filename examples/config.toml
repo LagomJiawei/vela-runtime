@@ -1,0 +1,99 @@
+# Example configuration — copy to ~/.vela/config.toml or <project>/.vela/config.toml.
+# Precedence: defaults < ~/.vela/config.toml < ./.vela/config.toml < .env < VELA_* env.
+# Unknown keys are rejected on purpose.
+
+[paths]
+home = "~/.vela"
+
+[agent]
+max_steps = 24
+parallel_tools = "auto"        # "auto" = dependency analysis decides, "off" = strictly serial
+max_tool_concurrency = 4
+tool_timeout_s = 120
+tool_retries = 1
+
+[llm]
+provider = "anthropic"         # name from [llm.providers.*]
+default_model = "claude-sonnet-4-5"
+max_output_tokens = 4096
+stream = true
+
+[llm.providers.anthropic]
+kind = "anthropic"
+api_key_env = "ANTHROPIC_API_KEY"
+
+# Any OpenAI-compatible gateway: api.openai.com, DeepSeek, DashScope, vLLM, Ollama…
+[llm.providers.deepseek]
+kind = "openai"
+base_url = "https://api.deepseek.com/v1"
+api_key_env = "DEEPSEEK_API_KEY"
+default_model = "deepseek-chat"
+
+# Offline, deterministic provider used by the demos and integration tests.
+[llm.providers.mock]
+kind = "mock"
+default_model = "mock-1"
+
+# Declare a model the built-in catalog does not know. context_window is required:
+# unknown models are never assigned a default window.
+[llm.models.internal-model]
+provider = "deepseek"
+context_window = 32768
+max_output_tokens = 4096
+
+[tokens]
+backend = "auto"               # auto | tiktoken | heuristic
+# cache_dir = "~/.cache/tiktoken"
+
+[permissions]
+mode = "interactive"           # interactive | deny | allow
+timeout_s = 60
+workspace_roots = ["."]
+# read_roots_extra = ["/tmp/build-cache"]
+# allowed_binaries = ["ls", "cat", "grep"]   # read-only binaries that skip the prompt
+# network_hosts = ["api.github.com"]
+
+[hooks]
+audit_enabled = true
+guard_enabled = true
+timeout_s = 5
+fail_closed = false            # true = a broken hook blocks the call
+
+[compaction]
+auto_threshold = 0.0           # 0 disables automatic compaction at context_pct
+keep_recent_turns = 4
+tool_result_limit = 8000
+tool_result_keep = 3000
+
+# Child agents reachable through the spawn_agent tool. Depth bounds recursion,
+# max_steps bounds each child's budget, max_parallel bounds concurrent children.
+[subagent]
+enabled = true
+max_depth = 2
+max_steps = 8
+max_parallel = 2
+
+# MCP servers spoken to over stdio. Off by default: connecting to external
+# processes is an explicit opt-in. strict=true aborts the run when a server fails.
+[mcp]
+enabled = false
+tool_prefix = "mcp"
+strict = false
+
+# [mcp.servers.demo]
+# command = "python"
+# args = ["examples/mcp_echo_server.py"]
+# timeout_s = 30
+# enabled = true
+
+# `vela serve` binds loopback only; the token is written to state_path (0600).
+[daemon]
+host = "127.0.0.1"
+port = 0                       # 0 asks the OS for a free port
+max_concurrent_runs = 2
+# state_path = "~/.vela/daemon.json"
+
+[trace]
+enabled = true
+include_tokens = false
+include_llm_payload = false

@@ -1,0 +1,31 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.venv*/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ---- Runtime state (never commit local sessions / traces / audit logs) ----
+.vela/
+**/.vela/
+*.jsonl
+!tests/**/*.jsonl
+!benchmarks/**/*.jsonl
+
+# ---- Secrets ----
+.env
+.env.local
+*.pem
+
+# ---- Benchmarks output is regenerated, keep only the committed summary ----
+benchmarks/results/*.tmp
+
+# ---- Local logs ----
+*.log

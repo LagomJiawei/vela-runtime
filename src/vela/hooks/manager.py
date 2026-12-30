@@ -16,8 +16,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Iterable
-from typing import Any
+from collections.abc import Coroutine, Iterable
+from typing import Any, cast
 
 from vela.events.bus import EventBus
 from vela.events.models import HookInvoked
@@ -121,15 +121,19 @@ class HookManager:
         return final
 
     async def _invoke(self, hook: Hook, context: HookContext) -> HookOutcome | None:
-        # A hook may be a coroutine function or a plain function returning an
-        # outcome; both are allowed by the protocol, so the raw value is untyped.
-        """Call a hook with a timeout, isolating any failure."""
+        """Call a hook with a timeout, isolating any failure.
+
+        A hook may be a coroutine function or a plain function returning an
+        outcome; both are allowed by the protocol, so the raw value is untyped
+        until the cast below pins the declared return type.
+        """
         raw: Any = hook(context)
         if not asyncio.iscoroutine(raw):  # pragma: no cover - sync hooks
-            return raw  # type: ignore[no-any-return]
+            return cast(HookOutcome | None, raw)
+        coro = cast(Coroutine[Any, Any, HookOutcome | None], raw)
         if self._timeout_s > 0:
-            return await asyncio.wait_for(raw, timeout=self._timeout_s)
-        return await raw  # type: ignore[no-any-return]
+            return await asyncio.wait_for(coro, timeout=self._timeout_s)
+        return await coro
 
     def _on_failure(self, hook: Hook, event: HookEvent, message: str) -> HookOutcome | None:
         """Report a broken hook and decide whether the call survives it."""

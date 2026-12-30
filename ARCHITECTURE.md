@@ -142,7 +142,10 @@ shell 串行；收益是不会出现 shell 与文件工具并发改写同一路�
 
 - provider 决定**协议与端点**，model 决定**窗口、输出上限、分词器、价格**，两者独立解析。
 - 内置 `anthropic`（Messages API，SSE）、`openai`（chat/completions，SSE，可指向任意兼容网关）、
-  `mock`（脚本回放）。
+  `mock`（脚本回放）；默认配置还带 `dashscope`（阿里云百炼兼容模式，默认模型 `qwen-plus`）。
+- 真实链路验证：`scripts/verify_provider_contract.py` 对 `qwen-plus` 做 13 项契约检查
+  （流式 tool_calls、usage、成本、错误凭证不重试）；`tests/integration/test_provider_contract.py`
+  为 opt-in 版本，默认测试保持离线。
 - 未知模型抛 `UnknownModelError` 并提示声明方式，不会静默假定 200k。
 - 重试只在**首个 token 之前**发生：已输出后再重试会重复内容。
 

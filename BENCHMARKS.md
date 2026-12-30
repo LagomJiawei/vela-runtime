@@ -20,6 +20,7 @@ python scripts/bench_tokenizer_accuracy.py    # → tokenizer_accuracy.json
 python scripts/verify_permission_bypass.py    # → permission_bypass.json
 python scripts/demo_session_resume.py         # → session_resume.json
 python scripts/demo_hook_audit.py             # → hook_audit.json
+python scripts/verify_provider_contract.py    # → provider_contract.json（需 DASHSCOPE_API_KEY，联网）
 ```
 
 ---
@@ -187,10 +188,12 @@ run_end
 ## 6. 测试套件
 
 ```
-306 passed, 1 skipped
+314 passed, 2 skipped
 ```
 
-跳过项为 Windows 非开发者模式下的符号链接逃逸用例（代码路径仍由其他用例覆盖）。
+跳过项是 opt-in 的真实 provider 契约测试（`tests/integration/test_provider_contract.py`，
+设置 `VELA_LIVE_CONTRACT=1` 与 `DASHSCOPE_API_KEY` 后才运行，见第 8 节）；
+符号链接逃逸用例在允许创建符号链接的环境执行。
 
 ---
 
@@ -216,6 +219,44 @@ run_end
 
 ---
 
+## 8. 真实 provider 契约验证：阿里云百炼（DashScope）`qwen-plus`
+
+前 7 节的测试与基准都跑在 `mock` provider 上，用来隔离运行时自身的逻辑；
+本节是唯一对真实服务发起请求的证据，由 `scripts/verify_provider_contract.py` 生成，
+原始数据见 `benchmarks/results/provider_contract.json`。
+
+生成环境：Windows 11 (win32)，Python 3.13.16；内置 `dashscope` provider
+（OpenAI 兼容模式，`https://dashscope.aliyuncs.com/compatible-mode/v1`），
+模型 `qwen-plus`（目录窗口 131 072）。**结果：13 / 13 通过。**
+
+| 检查项 | 结果 |
+| --- | --- |
+| 非流式文本 | 返回 `PONG-VELA`，单次 960.7 ms |
+| 流式文本 vs 非流式 | 3 个 chunk 拼装一致；首 token 292.4 ms，总耗时 397.4 ms |
+| usage 上报（流式与非流式） | 两者均为 in=22 / out=5 |
+| 非流式 tool_call | `read_file {"path": "notes.txt"}`，`stop_reason=tool_use` |
+| 流式 tool_calls 拼装 | 同上（id 非空、参数 JSON 可解析），`stop_reason=tool_use` |
+| 输入 token 估计 vs 官方 usage（带 2 个 tool schema） | 估计 300 / 实际 390，**误差 23.1%** |
+| 端到端 `AgentRunner` | `success`，2 步、2 次真实工具调用（`write_file` → `read_file`），2517 ms |
+| 端到端 token / 成本 | in=3073 / out=60，`cost_usd=$0.0013012`（0.4 / 1.2 USD/Mtok，与公式重算一致） |
+| 端到端 trace / 会话 | 25 条事件（含 2 条 `llm.usage`、2 条 `tool.finished`）；`thread.jsonl` 落盘 |
+| 错误凭证 | HTTP 401，`retryable=false`，189.7 ms 返回（未触发重试） |
+
+说明与边界：
+
+- 契约测试 `tests/integration/test_provider_contract.py` 为 opt-in（`VELA_LIVE_CONTRACT=1` +
+  `DASHSCOPE_API_KEY`），默认测试套件保持离线确定；CI 的 `live-contract` job 在配置了
+  `DASHSCOPE_API_KEY` secret 时执行。
+- token 估计使用 `cl100k_base`，不是 Qwen 官方分词器；23.1% 的偏差说明它只适合请求前的
+  预算预检，上下文占用必须采用 provider 返回的 usage（`llm.usage` 事件取后者）。
+- 价格取目录内的 USD 快照（0.4 / 1.2 USD/Mtok），仅用于成本报告，不用于对账；缓存命中的
+  token 按全价计（偏保守）。
+- 「首个 token 之前才重试、已输出后不重试」由 `tests/unit/test_http_retry.py` 以故障注入
+  覆盖（429 重试、503 重试至上限、流中断后不重试、401 立即失败）；真实 429/超时未在本节复现。
+- 仅覆盖 `qwen-plus` 与北京地域端点，不代表其他模型或地域。
+
+---
+
 ## 局限
 
 1. 并发基准用 `mock` provider 与模拟 I/O，测的是**调度与执行开销**，不含真实网络抖动；
@@ -229,6 +270,9 @@ run_end
    但不会自动重启（`mcp.strict` 只决定是否让整个 run 失败）。
 6. daemon 的鉴权是"本机单用户"模型（loopback + 文件权限 + token），不是多租户方案；
    跨用户隔离需要额外的身份层。
+7. 真实 provider 只验证了阿里云百炼 `qwen-plus` 一条链路（13 项）；Anthropic、OpenAI 及
+   其他兼容网关共用同一套接口，但未逐一实测。token 估计与 Qwen 官方 usage 的 23.1% 偏差
+   见第 8 节。
 
 
 

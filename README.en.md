@@ -1,11 +1,21 @@
 # vela-runtime
 
+[![ci](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
 **English** | [简体中文](README.md)
 
 A Python agent runtime with **dependency-aware parallel tool calls**, a **real hook
 pipeline**, **sessions that survive a process restart**, **permissions that hold up
 against shell bypasses**, and **multiple providers with a real tokenizer** — plus
 **subagents, MCP in both directions, a resident service and a terminal UI**.
+
+> **Positioning**: this project targets **AI platform / agent infrastructure** work.
+> Its purpose is to make the runtime's invariants — tool-call governance, durable
+> state, permissions and audit, failure isolation — *verifiable*, not to wrap another
+> framework. It is not meant to replace LangGraph, the OpenAI Agents SDK or the Claude
+> Agent SDK; what it offers instead is reproducible evidence: every design claim maps
+> to a test or a benchmark script. Real-model paths are under "Talk to a real model";
+> offline evidence lives in [BENCHMARKS.md](BENCHMARKS.md).
 
 ```bash
 uv venv --python 3.13 .venv
@@ -25,6 +35,7 @@ python -m pytest -q
 | **Command-level permissions** | Shell parsing (quotes, pipelines, subshells, interpreter unwrapping, `${IFS}`) + path normalisation (variables, `..`, symlinks) + capability allow-list | **41 of 41 bypass cases pass**: 31 `deny` / 6 `ask` / 4 `allow` |
 | **Multiple providers, explicit model metadata** | Provider registry + model catalog (window, output cap, tokenizer, price); unknown models fail loudly | `gpt-4o`=128k, `gpt-4.1`=1047k, `deepseek-chat`=64k switchable within one session; unknown model raises `UnknownModelError` |
 | **Real token accounting** | tiktoken counting with a calibrated fallback, covering system prompt, content blocks and tool schemas | Chinese corpus: **`len//4` mean error 70.6% → 6.9%** with the calibrated estimator; 49.0% → 14.8% overall |
+| **Real provider path** | Alibaba Cloud Bailian (DashScope compatible mode) `qwen-plus`: unary / streaming / streamed tool-call assembly / end-to-end run | **13 of 13 contract checks pass**: first token 292 ms; end-to-end 2 steps, 2 real tool calls, 2.5 s, **$0.0013**; bad key fails with 401 in 189 ms without retry |
 
 Method, raw data and caveats are in [BENCHMARKS.md](BENCHMARKS.md); the module map
 and design trade-offs are in [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -71,6 +82,11 @@ vela run "summarise the TODOs under src/" --model claude-sonnet-4-5
 
 export OPENAI_API_KEY=sk-...
 vela run "explain this repository's entry point" --provider openai --model gpt-4o
+
+# Alibaba Cloud Bailian (DashScope compatible mode) is a built-in provider — no TOML needed
+export DASHSCOPE_API_KEY=sk-...
+vela run "explain this repository's entry point" --provider dashscope --model qwen-plus
+python scripts/verify_provider_contract.py   # 13 live contract checks, writes benchmarks/results/
 ```
 
 ### Sessions
@@ -153,7 +169,7 @@ src/vela/
 ├── events/             event models, async bus, JSONL traces
 ├── config/             layered configuration with strict validation
 ├── tokens/             TokenCounter: tiktoken + calibrated fallback
-├── llm/                provider registry + anthropic / openai / mock
+├── llm/                provider registry + anthropic / openai (incl. built-in dashscope) / mock
 ├── tools/              tool protocol, access declarations, builtins (incl. spawn_agent)
 ├── permissions/        shell parser, path scope, capabilities, approval, regression corpus
 ├── hooks/              hook pipeline, hash-chained audit, command guard
@@ -164,7 +180,7 @@ src/vela/
 ├── daemon/             resident service: protocol, server, client
 ├── tui/                Textual terminal UI (optional extra)
 └── cli/                run / chat / resume / sessions / tokens / trace / mcp / serve / client / tui / doctor
-tests/                  244 unit tests + integration (loop, runner, CLI, MCP, daemon, TUI)
+tests/                  unit + integration (loop, runner, CLI, MCP, daemon, TUI, opt-in live contract)
 scripts/                benchmarks and demos (write to benchmarks/results/*.json)
 ```
 
@@ -191,14 +207,19 @@ than relying on this layer alone.
 ## Tests and benchmarks
 
 ```bash
-python -m pytest -q          # 306 passed, 1 skipped
-python -m ruff check src tests
+python -m pytest -q          # 314 passed, 2 skipped
+python -m ruff check src tests scripts examples
 python -m mypy src tests scripts examples
 python scripts/bench_tool_concurrency.py
+python scripts/verify_provider_contract.py   # needs DASHSCOPE_API_KEY and network
 ```
 
-The single skip is the symlink-escape case, which requires symlink privileges that
-Windows only grants in developer mode; it runs on platforms that allow symlinks.
+The two skips are the opt-in live provider contract tests
+(`tests/integration/test_provider_contract.py`, enabled with `VELA_LIVE_CONTRACT=1` and
+`DASHSCOPE_API_KEY`; the CI `live-contract` job runs them when the secret is configured).
+The symlink-escape case runs wherever symlinks may be created (the Linux CI runner, or
+Windows in developer mode). The CI matrix is ubuntu + windows × Python 3.12 / 3.13, see
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 Benchmark artifacts are committed under `benchmarks/results/`; each file carries
 `generated_at` and `platform`, so the numbers in this document can be checked directly.
@@ -228,6 +249,11 @@ concern — the permission layer is policy and audit, not a sandbox.
   proxy, flagged by `ModelSpec.approximate_tokens`.
 - Automatic compaction is off by default (`compaction.auto_threshold = 0`); when enabled,
   quality depends on the summarising model.
+- The live provider contract is measured only on Alibaba Cloud Bailian `qwen-plus`
+  (13 checks, BENCHMARKS.md §8); other OpenAI-compatible gateways share the same code
+  path but were not exercised individually. The tokenizer estimate differs from Qwen's
+  reported `usage` by 23.1% on a request with tool schemas: `estimated_input_tokens`
+  is a pre-flight gauge only, and context occupancy trusts provider-reported usage.
 
 
 

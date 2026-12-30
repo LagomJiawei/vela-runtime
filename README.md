@@ -1,10 +1,18 @@
 # vela-runtime
 
+[![ci](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
 [English](README.en.md) | **简体中文**
 
 一个 Python Agent 运行时：**工具调用按依赖关系并发**、**有真正的 Hook 管线**、
 **会话可跨进程恢复**、**权限经得起 shell 绕过**、**多 provider + 真实分词**，
 并提供**子代理、MCP（双向）、常驻服务与终端 UI**。
+
+> **定位**：这个项目面向「AI 平台 / Agent 基础设施」方向，目的是把运行时的不变量
+> （工具调用治理、状态持久化、权限与审计、故障隔离）做到**可验证**，而不是再封装
+> 一层现成框架。它不打算替代 LangGraph、OpenAI Agents SDK 或 Claude Agent SDK ——
+> 相对这些框架，它拿得出的是可复现的证据：每条设计声明都对应一条测试或一个基准脚本。
+> 真实模型链路见下方「接真实模型」，离线证据见 [BENCHMARKS.md](BENCHMARKS.md)。
 
 ```bash
 uv venv --python 3.13 .venv
@@ -24,6 +32,7 @@ python -m pytest -q
 | **命令级权限校验** | shell 语法解析（引号/管道/子 shell/解释器解包/`${IFS}`）+ 路径规范化（变量、`..`、符号链接）+ capability 白名单 | **41 条绕过用例 41 通过**：31 `deny` / 6 `ask` / 4 `allow` |
 | **多 provider 与显式模型元数据** | provider 注册表 + 模型目录（窗口/输出上限/分词器/价格），未知模型显式报错 | `gpt-4o`=128k、`gpt-4.1`=1047k、`deepseek-chat`=64k 可在同一会话内切换；未知模型抛 `UnknownModelError` |
 | **真实分词** | tiktoken 计数 + 校准回退，覆盖 system/消息块/tool schema | 中文语料：**`len//4` 平均误差 70.6% → 校准估算 6.9%**；总体 49.0% → 14.8% |
+| **真实 provider 链路** | 阿里云百炼（DashScope 兼容模式）`qwen-plus`：非流式 / 流式 / 流式 tool_calls 拼装 / 端到端 run | 契约检查 **13/13 通过**：首 token 292 ms；端到端 2 步、2 次真实工具调用、2.5 s、**$0.0013**；错误 key 189 ms 内 401 且不重试 |
 
 完整方法、原始数据与局限见 [BENCHMARKS.md](BENCHMARKS.md)，模块地图与设计取舍见
 [ARCHITECTURE.md](ARCHITECTURE.md)。
@@ -64,6 +73,11 @@ vela run "把 src/ 下的 TODO 汇总成一个清单" --model claude-sonnet-4-5
 
 export OPENAI_API_KEY=sk-...
 vela run "解释这个仓库的入口" --provider openai --model gpt-4o
+
+# 阿里云百炼（DashScope 兼容模式）是内置 provider，无需额外 TOML
+export DASHSCOPE_API_KEY=sk-...
+vela run "解释这个仓库的入口" --provider dashscope --model qwen-plus
+python scripts/verify_provider_contract.py   # 13 项真实 provider 契约检查，结果写入 benchmarks/results/
 ```
 
 ### 会话
@@ -144,7 +158,7 @@ src/vela/
 ├── events/             事件模型、异步总线、JSONL 追踪
 ├── config/             分层配置与严格校验
 ├── tokens/             TokenCounter：tiktoken + 校准回退
-├── llm/                provider 注册表 + anthropic / openai / mock
+├── llm/                provider 注册表 + anthropic / openai（含内置 dashscope）/ mock
 ├── tools/              工具协议、access 声明、内置工具（含 spawn_agent）
 ├── permissions/        shell 解析、路径域、capability、审批、回归语料
 ├── hooks/              Hook 管线、哈希链审计、命令守卫
@@ -155,7 +169,7 @@ src/vela/
 ├── daemon/             常驻服务：协议、服务端、客户端
 ├── tui/                Textual 终端界面（可选依赖）
 └── cli/                run / chat / resume / sessions / tokens / trace / mcp / serve / client / tui / doctor
-tests/                  单元 244 项 + 集成（循环、runner、CLI、MCP、daemon、TUI）
+tests/                  单元 + 集成（循环、runner、CLI、MCP、daemon、TUI、真实 provider 契约 opt-in）
 scripts/                基准与演示（产出 benchmarks/results/*.json）
 ```
 
@@ -181,13 +195,19 @@ scripts/                基准与演示（产出 benchmarks/results/*.json）
 ## 测试与基准
 
 ```bash
-python -m pytest -q          # 306 passed, 1 skipped
-python -m ruff check src tests
+python -m pytest -q          # 314 passed, 2 skipped
+python -m ruff check src tests scripts examples
 python -m mypy src tests scripts examples
 python scripts/bench_tool_concurrency.py
+python scripts/verify_provider_contract.py   # 需要 DASHSCOPE_API_KEY，联网
 ```
 
-`1 skipped` 是 Windows 非开发者模式下的符号链接逃逸用例（该分支在支持符号链接的环境会执行）。
+`2 skipped` 是 opt-in 的真实 provider 契约测试
+（`tests/integration/test_provider_contract.py`，设置 `VELA_LIVE_CONTRACT=1` 与
+`DASHSCOPE_API_KEY` 后才运行；CI 的 `live-contract` job 在配置了 secret 时执行）。
+符号链接逃逸用例只在允许创建符号链接的环境（CI 的 Linux runner / 开发者模式）执行。
+CI 矩阵为 ubuntu + windows × Python 3.12 / 3.13，见
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml)。
 
 基准产物提交在 `benchmarks/results/`，每个文件都带 `generated_at` 与 `platform`，
 可直接与本文档数字对照。
@@ -211,6 +231,10 @@ MCP 双向接入（客户端与服务端）、常驻服务、终端 UI。
 - 权限判定是静态启发式，图灵完备载荷（如 `python -c "..."`）只能要求人工批准。
 - 分词精度以 `cl100k_base` 为真值；对 Anthropic 是代理值（`ModelSpec.approximate_tokens` 标记）。
 - 自动压缩默认关闭（`compaction.auto_threshold = 0`），需要显式开启；压缩质量取决于摘要模型。
+- 真实 provider 契约只在阿里云百炼 `qwen-plus` 上实测过（13 项，见 BENCHMARKS.md §8）；
+  其他 OpenAI 兼容网关走同一实现，但未逐一实测。对 Qwen 的分词估计与官方 `usage` 在
+  带工具的请求上偏差 23.1%：`estimated_input_tokens` 只用于预检，上下文占用以 provider
+  返回的 usage 为准。
 
 
 

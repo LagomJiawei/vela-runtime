@@ -195,7 +195,7 @@ scripts/                基准与演示（产出 benchmarks/results/*.json）
 ## 测试与基准
 
 ```bash
-python -m pytest -q          # 314 passed, 2 skipped
+python -m pytest -q          # 317 passed, 2 skipped
 python -m ruff check src tests scripts examples
 python -m mypy src tests scripts examples
 python scripts/bench_tool_concurrency.py

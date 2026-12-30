@@ -207,7 +207,7 @@ than relying on this layer alone.
 ## Tests and benchmarks
 
 ```bash
-python -m pytest -q          # 314 passed, 2 skipped
+python -m pytest -q          # 317 passed, 2 skipped
 python -m ruff check src tests scripts examples
 python -m mypy src tests scripts examples
 python scripts/bench_tool_concurrency.py

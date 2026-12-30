@@ -188,7 +188,7 @@ run_end
 ## 6. 测试套件
 
 ```
-314 passed, 2 skipped
+317 passed, 2 skipped
 ```
 
 跳过项是 opt-in 的真实 provider 契约测试（`tests/integration/test_provider_contract.py`，

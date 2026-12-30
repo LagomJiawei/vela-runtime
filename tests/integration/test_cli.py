@@ -72,6 +72,15 @@ def test_run_creates_file_and_session(workspace: Path, tmp_path: Path) -> None:
     assert sessions[0]["message_count"] == 4
 
 
+def test_run_summary_survives_an_ascii_console(workspace: Path, tmp_path: Path) -> None:
+    """Regression: Windows CI pipes (cp1252) crashed printing the ✓ glyph."""
+    env = _env(tmp_path, REPO_ROOT / "examples" / "mock_demo.json")
+    env["PYTHONIOENCODING"] = "ascii"
+    result = _run(["run", "create hello.txt"], env, workspace)
+    assert result.returncode == 0, result.stderr
+    assert "ok success" in result.stdout
+
+
 def test_run_json_output_is_machine_readable(workspace: Path, tmp_path: Path) -> None:
     script = REPO_ROOT / "examples" / "mock_demo.json"
     env = _env(tmp_path, script)

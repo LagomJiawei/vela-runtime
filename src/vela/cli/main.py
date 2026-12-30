@@ -60,6 +60,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     """Parse arguments, dispatch to the handler and return its exit code."""
     arguments = list(sys.argv[1:] if argv is None else argv)
+    render.ensure_safe_output()
     if not arguments:
         build_parser().print_help()
         return 2

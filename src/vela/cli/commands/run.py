@@ -65,7 +65,11 @@ def _print_summary(result: RunResult, *, streamed: bool) -> None:
     """Print status, tokens, cost, session and trace for a finished run."""
     status = result.status
     ok = status == "success"
-    marker = render.style("✓", "green") if ok else render.style("✗", "red")
+    marker = (
+        render.style(render.glyph("✓", "ok"), "green")
+        if ok
+        else render.style(render.glyph("✗", "FAIL"), "red")
+    )
     seconds = result.duration_ms / 1000
     print(
         f"{marker} {status} in {seconds:.1f}s · {result.steps} step(s) · "

@@ -28,6 +28,39 @@ def supports_color(stream: object | None = None) -> bool:
     return bool(getattr(target, "isatty", lambda: False)()) and not os.environ.get("NO_COLOR")
 
 
+def stream_can_encode(text: str, stream: object | None = None) -> bool:
+    """Whether ``stream`` (stdout by default) can encode ``text`` without error."""
+    target = stream or sys.stdout
+    encoding = getattr(target, "encoding", None) or "utf-8"
+    try:
+        text.encode(encoding)
+    except (LookupError, UnicodeEncodeError):
+        return False
+    return True
+
+
+def glyph(utf8_text: str, fallback: str, *, stream: object | None = None) -> str:
+    """Return ``utf8_text`` when the stream can render it, ``fallback`` otherwise."""
+    return utf8_text if stream_can_encode(utf8_text, stream) else fallback
+
+
+def ensure_safe_output() -> None:
+    """Degrade unencodable characters instead of crashing on narrow consoles.
+
+    Windows processes whose stdout is a pipe or a file (CI runners, redirects)
+    fall back to the ANSI code page — cp1252 on GitHub runners — where glyphs
+    such as ``✓`` do not exist.  ``errors="replace"`` turns that crash into a
+    visible ``?``; known markers additionally use :func:`glyph` fallbacks.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(errors="replace")
+            except (ValueError, OSError):  # pragma: no cover - detached stream
+                pass
+
+
 def style(text: str, color: str) -> str:
     if not supports_color():
         return text
@@ -79,12 +112,15 @@ def format_table(headers: list[str], rows: list[list[str]], *, max_width: int = 
 
 
 __all__ = [
+    "ensure_safe_output",
     "format_kv",
     "format_table",
+    "glyph",
     "print_error",
     "print_json",
     "print_status",
     "print_token",
+    "stream_can_encode",
     "style",
     "supports_color",
 ]

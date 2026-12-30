@@ -152,7 +152,7 @@ def _emit(checks: list[dict[str, object]], as_json: bool) -> None:
         return
     for check in checks:
         status = str(check["status"])
-        marker = {"ok": render.style("✓", "green"),
+        marker = {"ok": render.style(render.glyph("✓", "ok"), "green"),
                   "warn": render.style("!", "yellow"),
-                  "fail": render.style("✗", "red")}.get(status, "?")
+                  "fail": render.style(render.glyph("✗", "FAIL"), "red")}.get(status, "?")
         print(f"  {marker} {str(check['check']):<20} {check['detail']}")

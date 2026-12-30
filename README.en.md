@@ -255,6 +255,12 @@ concern — the permission layer is policy and audit, not a sandbox.
   reported `usage` by 23.1% on a request with tool schemas: `estimated_input_tokens`
   is a pre-flight gauge only, and context occupancy trusts provider-reported usage.
 
+---
+
+## License
+
+[Apache License 2.0](LICENSE), with [NOTICE](NOTICE).
+
 
 
 

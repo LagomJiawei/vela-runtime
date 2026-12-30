@@ -236,6 +236,12 @@ MCP 双向接入（客户端与服务端）、常驻服务、终端 UI。
   带工具的请求上偏差 23.1%：`estimated_input_tokens` 只用于预检，上下文占用以 provider
   返回的 usage 为准。
 
+---
+
+## 许可
+
+[Apache License 2.0](LICENSE)，附 [NOTICE](NOTICE)。
+
 
 
 

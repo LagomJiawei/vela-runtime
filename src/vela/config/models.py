@@ -169,6 +169,14 @@ class LlmConfig:
             "openai": ProviderConfig(
                 name="openai", kind="openai", base_url="https://api.openai.com/v1"
             ),
+            # Alibaba Cloud Bailian (DashScope) speaks the OpenAI wire format.
+            "dashscope": ProviderConfig(
+                name="dashscope",
+                kind="openai",
+                base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+                api_key_env="DASHSCOPE_API_KEY",
+                default_model="qwen-plus",
+            ),
         }
     )
     models: dict[str, ModelOverride] = field(default_factory=dict)

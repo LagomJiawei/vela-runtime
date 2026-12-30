@@ -4,7 +4,7 @@ ifeq ($(OS),)
 PY := .venv/bin/python
 endif
 
-.PHONY: help install fmt lint type test test-fast bench demos clean
+.PHONY: help install fmt lint type test test-fast bench contract demos clean
 
 help:  ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-12s %s\n", $$1, $$2}'
@@ -31,6 +31,9 @@ bench:  ## Regenerate every benchmark artifact under benchmarks/results
 	$(PY) scripts/bench_tool_concurrency.py
 	$(PY) scripts/bench_tokenizer_accuracy.py
 	$(PY) scripts/verify_permission_bypass.py
+
+contract:  ## Live contract check against DashScope (needs DASHSCOPE_API_KEY)
+	$(PY) scripts/verify_provider_contract.py
 
 demos:  ## Run the end-to-end demos (offline, mock provider)
 	$(PY) scripts/demo_session_resume.py

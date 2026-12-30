@@ -29,6 +29,13 @@ base_url = "https://api.deepseek.com/v1"
 api_key_env = "DEEPSEEK_API_KEY"
 default_model = "deepseek-chat"
 
+# Alibaba Cloud Bailian (DashScope): OpenAI-compatible endpoint, qwen models.
+[llm.providers.dashscope]
+kind = "openai"
+base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+api_key_env = "DASHSCOPE_API_KEY"
+default_model = "qwen-plus"
+
 # Offline, deterministic provider used by the demos and integration tests.
 [llm.providers.mock]
 kind = "mock"

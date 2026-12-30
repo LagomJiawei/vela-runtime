@@ -1,0 +1,176 @@
+{
+  "generated_at": "2026-12-30T02:47:16Z",
+  "platform": "win32",
+  "python": "3.13.16",
+  "provider": "dashscope",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "model": "qwen-plus",
+  "context_window": 131072,
+  "pricing_usd_per_mtok": {
+    "input": 0.4,
+    "output": 1.2
+  },
+  "checks": [
+    {
+      "name": "unary_text",
+      "passed": true,
+      "detail": "text='PONG-VELA' latency=960.7 ms"
+    },
+    {
+      "name": "stream_text_equals_unary",
+      "passed": true,
+      "detail": "chunks=3 text='PONG-VELA' first_token=292.4 ms total=397.4 ms"
+    },
+    {
+      "name": "usage_reported_unary_and_stream",
+      "passed": true,
+      "detail": "unary in/out=22/5 stream in/out=22/5"
+    },
+    {
+      "name": "unary_tool_call",
+      "passed": true,
+      "detail": "stop=tool_use call={'id': 'call_cdfc115462f2411dbde491', 'name': 'read_file', 'input': {'path': 'notes.txt'}}"
+    },
+    {
+      "name": "stream_tool_call_assembled",
+      "passed": true,
+      "detail": "stop=tool_use call={'id': 'call_e3b44143f9f244dc8d21dc', 'name': 'read_file', 'input': {'path': 'notes.txt'}}"
+    },
+    {
+      "name": "unary_and_stream_tool_input_agree",
+      "passed": true,
+      "detail": "unary={'path': 'notes.txt'} stream={'path': 'notes.txt'}"
+    },
+    {
+      "name": "input_estimate_vs_provider_usage",
+      "passed": true,
+      "detail": "estimated=300 actual=390 error=23.1% (tolerance 25.0%)"
+    },
+    {
+      "name": "e2e_run_success",
+      "passed": true,
+      "detail": "status=success steps=2 tool_calls=2 elapsed=2517.3 ms result='VELA-CONTRACT-OK'"
+    },
+    {
+      "name": "e2e_file_written_and_read",
+      "passed": true,
+      "detail": "contract.txt='VELA-CONTRACT-OK' tool_calls=2"
+    },
+    {
+      "name": "e2e_usage_and_cost",
+      "passed": true,
+      "detail": "in=3073 out=60 cost_usd=0.0013012000000000002 recomputed=0.0013012"
+    },
+    {
+      "name": "e2e_trace_recorded",
+      "passed": true,
+      "detail": "events=25 types={'run.started': 1, 'session.opened': 1, 'hook.invoked': 8, 'llm.model_selected': 1, 'step.started': 2, 'llm.usage': 2, 'tools.planned': 1, 'permission.decided': 2, 'tool.started': 2, 'tool.finished': 2, 'step.finished': 2, 'run.finished': 1}"
+    },
+    {
+      "name": "e2e_session_persisted",
+      "passed": true,
+      "detail": "thread.jsonl=present"
+    },
+    {
+      "name": "bad_credential_fails_fast_without_retry",
+      "passed": true,
+      "detail": "status=401 retryable=False elapsed=189.7 ms error='401 from https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions: {\"error\":{\"message\":\"Invalid API-key provided. For details, see: https://help.aliyun.com/zh/model-studio/error-code#apikey-'"
+    }
+  ],
+  "measurements": {
+    "text": {
+      "unary_ms": 960.7,
+      "first_token_ms": 292.4,
+      "stream_ms": 397.4,
+      "stream_chunks": 3,
+      "unary_usage": {
+        "input_tokens": 22,
+        "output_tokens": 5,
+        "estimated_input_tokens": 18
+      },
+      "stream_usage": {
+        "input_tokens": 22,
+        "output_tokens": 5
+      }
+    },
+    "tool_calls": {
+      "unary": {
+        "stop_reason": "tool_use",
+        "call": {
+          "id": "call_cdfc115462f2411dbde491",
+          "name": "read_file",
+          "input": {
+            "path": "notes.txt"
+          }
+        }
+      },
+      "stream": {
+        "stop_reason": "tool_use",
+        "call": {
+          "id": "call_e3b44143f9f244dc8d21dc",
+          "name": "read_file",
+          "input": {
+            "path": "notes.txt"
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 390,
+        "output_tokens": 20,
+        "estimated_input_tokens": 300,
+        "estimate_error_pct": 23.1
+      }
+    },
+    "e2e": {
+      "goal": "Use write_file to create contract.txt with exactly this content: VELA-CONTRACT-OK\nThen use read_file to read contract.txt back. Finally reply with the exact content of the file and nothing else.",
+      "status": "success",
+      "steps": 2,
+      "tool_calls": 2,
+      "elapsed_ms": 2517,
+      "input_tokens": 3073,
+      "output_tokens": 60,
+      "context_window": 131072,
+      "tokenizer": "tiktoken:cl100k_base",
+      "cost_usd": 0.0013012000000000002,
+      "trace_events": 25,
+      "trace_event_types": {
+        "run.started": 1,
+        "session.opened": 1,
+        "hook.invoked": 8,
+        "llm.model_selected": 1,
+        "step.started": 2,
+        "llm.usage": 2,
+        "tools.planned": 1,
+        "permission.decided": 2,
+        "tool.started": 2,
+        "tool.finished": 2,
+        "step.finished": 2,
+        "run.finished": 1
+      },
+      "trace_tools": {
+        "read_file": {
+          "calls": 1,
+          "total_ms": 10,
+          "max_ms": 10,
+          "mean_ms": 10
+        },
+        "write_file": {
+          "calls": 1,
+          "total_ms": 23,
+          "max_ms": 23,
+          "mean_ms": 23
+        }
+      },
+      "session_thread_present": true
+    },
+    "bad_credential": {
+      "status": 401,
+      "retryable": false,
+      "elapsed_ms": 189.7
+    }
+  },
+  "summary": {
+    "passed": 13,
+    "failed": 0
+  }
+}

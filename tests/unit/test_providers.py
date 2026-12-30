@@ -306,3 +306,48 @@ def test_registry_describe_hides_secrets() -> None:
     serialised = json.dumps(rows)
     assert "sk-super-secret" not in serialised
     assert rows[0]["credential_present"] is True
+
+
+async def test_builtin_dashscope_provider_resolves_qwen_plus() -> None:
+    """The catalog knows qwen-plus; the default config must know its endpoint too."""
+    captured: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(request)
+        return httpx.Response(
+            200,
+            json={
+                "model": "qwen-plus",
+                "choices": [{"message": {"content": "pong"}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 11, "completion_tokens": 1},
+            },
+        )
+
+    registry = ProviderRegistry(
+        LlmConfig(provider="dashscope"),
+        _counter(),
+        env={"DASHSCOPE_API_KEY": "sk-dash-test"},
+        transport=_transport(handler),
+    )
+    provider = registry.resolve()
+    assert isinstance(provider, OpenAICompatibleProvider)
+    assert provider.model == "qwen-plus"
+    assert provider.context_window == 131_072
+
+    response = await provider.complete(
+        LlmRequest(model="qwen-plus", messages=[{"role": "user", "content": "ping"}],
+                   stream=False)
+    )
+    await provider.aclose()
+
+    assert response.text == "pong"
+    assert str(captured[0].url) == (
+        "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+    )
+    assert captured[0].headers["authorization"] == "Bearer sk-dash-test"
+
+
+def test_dashscope_provider_requires_its_own_key_env() -> None:
+    registry = ProviderRegistry(LlmConfig(provider="dashscope"), _counter(), env={})
+    with pytest.raises(ConfigError, match="DASHSCOPE_API_KEY"):
+        registry.resolve()

@@ -46,6 +46,9 @@ def test_shipped_example_config_is_valid() -> None:
     example = Path(__file__).resolve().parents[2] / "examples" / "config.toml"
     config = load_config(explicit=example, env={}, read_dotenv=False)
     assert config.llm.providers["deepseek"].base_url == "https://api.deepseek.com/v1"
+    assert config.llm.providers["dashscope"].base_url == (
+        "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    )
     assert config.llm.models["internal-model"].context_window == 32768
     assert config.agent.parallel_tools == "auto"
     assert config.tokens.backend == "auto"
